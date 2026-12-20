@@ -1,26 +1,285 @@
 @import "tailwindcss";
 
+/* Light mode is opt-in through the toggle: html[data-theme="light"]. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* The app's own dark palette (src/lib/theme/palette.ts in the app). */
+  --ink: #111413;
+  --surface: #1a1e1c;
+  --raised: #232826;
+  --ivory: #eceae4;
+  --muted: #a3a9a5;
+  --jade: #5db592;
+  --jade-strong: #7cc9a8;
+  --on-jade: #0c1c16;
+  --jade-soft: #1f3a30;
+  --gold: #e2c286;
+  --hairline: rgb(236 234 228 / 0.09);
+  --hairline-strong: rgb(236 234 228 / 0.2);
+  --board-light: #eeeed2;
+  --board-dark: #6f9a7a;
+  --grain-opacity: 0.04;
+  --glow: rgb(93 181 146 / 0.16);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  /* The app's light palette. */
+  --ink: #f5f3ee;
+  --surface: #ffffff;
+  --raised: #ece9e1;
+  --ivory: #1a1c1b;
+  --muted: #5d625f;
+  --jade: #245c49;
+  --jade-strong: #1b4738;
+  --on-jade: #ffffff;
+  --jade-soft: #dce9e3;
+  --gold: #9c7434;
+  --hairline: rgb(26 28 27 / 0.1);
+  --hairline-strong: rgb(26 28 27 / 0.24);
+  --grain-opacity: 0.03;
+  --glow: rgb(36 92 73 / 0.12);
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ivory: var(--ivory);
+  --color-muted: var(--muted);
+  --color-jade: var(--jade);
+  --color-jade-strong: var(--jade-strong);
+  --color-on-jade: var(--on-jade);
+  --color-jade-soft: var(--jade-soft);
+  --color-gold: var(--gold);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-best: #7fb069;
+  --color-excellent: #96c0a0;
+  --color-good: #a9b39a;
+  --color-inaccuracy: #e3b23c;
+  --color-mistake: #e07a3f;
+  --color-blunder: #c8423b;
+
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --breakpoint-xs: 360px;
+  --breakpoint-sm: 390px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ------------------------------------------------------------------ base */
+
+html {
+  background: var(--ink);
+  color: var(--ivory);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5.5rem;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 1024px) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+
+::selection {
+  background: var(--jade);
+  color: var(--on-jade);
+}
+
+:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Display type: Fraunces at large optical sizes, slightly softened. */
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings:
+    "SOFT" 50,
+    "WONK" 0;
+  font-optical-sizing: auto;
+}
+
+/* Chess notation is set in the display italic: it is the subject's own typography. */
+.notation {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-variation-settings: "SOFT" 100;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ atmosphere */
+
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.board-pattern {
+  background-image: conic-gradient(
+    from 90deg,
+    rgb(236 234 228 / 0.035) 25%,
+    transparent 0 50%,
+    rgb(236 234 228 / 0.035) 0 75%,
+    transparent 0
+  );
+  background-size: 9rem 9rem;
+}
+
+[data-theme="light"] .board-pattern {
+  background-image: conic-gradient(
+    from 90deg,
+    rgb(26 28 27 / 0.045) 25%,
+    transparent 0 50%,
+    rgb(26 28 27 / 0.045) 0 75%,
+    transparent 0
+  );
+}
+
+/* ------------------------------------------------------------------ hero entrance (CSS, so the LCP text paints before JS) */
+
+@keyframes rise {
+  from {
+    opacity: 0.12;
+    transform: translate3d(0, 0.42em, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-word {
+  display: inline-block;
+  animation: rise 0.9s var(--ease-out-quint) both;
+  animation-delay: calc(var(--intro-delay, 0ms) + var(--i, 0) * 70ms);
+}
+
+/* Hero copy below the headline: sub-copy, then buttons, then each fact. */
+@keyframes rise-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-in {
+  animation: rise-soft 0.7s var(--ease-out-quint) both;
+  animation-delay: calc(var(--intro-delay, 0ms) + var(--d, 0ms));
+}
+
+html[data-intro="play"] {
+  --intro-delay: 700ms;
+}
+
+/* ------------------------------------------------------------------ intro overlay */
+
+.intro-overlay {
+  display: none;
+}
+
+html[data-intro="play"] .intro-overlay {
+  display: grid;
+  animation: intro-out 0.3s var(--ease-out-quint) 0.55s forwards;
+}
+
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* The app's launcher icon builds itself, base to cross, like its splash screen. */
+.intro-tile {
+  transform-origin: 50% 50%;
+  animation: tile-in 0.35s var(--ease-out-quint) both;
+}
+
+.intro-part {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: part-in 0.3s var(--ease-out-quint) both;
+  animation-delay: calc(80ms + var(--k, 0) * 45ms);
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes part-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scaleY(0.6);
+  }
+}
+
+/* ------------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html[data-intro="play"] .intro-overlay {
+    display: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

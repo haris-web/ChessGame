@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Chess Master website
 
-## Getting Started
+The landing page for Chess Master, a free offline chess app for Android. It is a
+static site (Next.js App Router with `output: "export"`): `npm run build` writes
+plain HTML, CSS and JavaScript to `out/`, which any static host can serve.
 
-First, run the development server:
+The colours, logo and board follow the app itself (its dark and light palettes,
+the king launcher icon and the default Jade board).
+
+## Requirements
+
+- Node.js 20.9 or newer (22 recommended)
+- npm
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install          # install dependencies
+npm run dev          # development server at http://localhost:3000
+npm run build        # static export to ./out
+npm start            # serve ./out locally (after a build)
+npm run typecheck    # TypeScript
+npm run lint         # ESLint
+npm test             # unit tests (Vitest)
+npm run format       # Prettier
+npm run check        # typecheck, lint, tests and build in one go
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Releasing a new APK version
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All download details live in one file, `config/release.ts`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Field        | What to put there                                        |
+| ------------ | -------------------------------------------------------- |
+| `version`    | The app version, e.g. `1.0.1`                            |
+| `apkUrl`     | Direct link to the APK in the public releases repository |
+| `sizeBytes`  | The APK size in bytes                                    |
+| `sha256`     | The APK's SHA-256 checksum                               |
+| `updatedAt`  | Release date, `YYYY-MM-DD`                               |
+| `minAndroid` | Lowest supported Android version                         |
 
-## Learn More
+Get the size and checksum on Windows with PowerShell:
 
-To learn more about Next.js, take a look at the following resources:
+```powershell
+(Get-Item .\chess-master-1.0.1.apk).Length
+(Get-FileHash .\chess-master-1.0.1.apk -Algorithm SHA256).Hash.ToLower()
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Do not put the APK file in this repository. Upload it to the public releases
+repository (a GitHub Release) and link to it.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Screenshots
 
-## Deploy on Vercel
+The "Inside the app" carousel uses real screenshots when they exist:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+public/screenshots/home.webp
+public/screenshots/computer.webp
+public/screenshots/review.webp
+public/screenshots/puzzles.webp
+public/screenshots/wifi.webp
+public/screenshots/stats.webp
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`.png` works too. Use portrait phone screenshots with the status bar and
+navigation bar cropped off. Any screen without a file is drawn as a mock-up
+from the app's layout, and the caption under the carousel says which ones.
+
+## Deploying
+
+Set `siteUrl` in `config/release.ts` to the final address first: it is used for
+the canonical link, Open Graph tags, `sitemap.xml` and `robots.txt`.
+
+- **Vercel**: import the repository. The defaults work (build `npm run build`,
+  output `out`).
+- **Netlify**: build command `npm run build`, publish directory `out`.
+- **GitHub Pages** (project page, served under `/<repo>/`): build with
+  `NEXT_PUBLIC_BASE_PATH=/<repo> npm run build` and publish `out/`. Add an empty
+  `out/.nojekyll` file so the `_next` folder is served.
+
+## Credits
+
+- Stockfish chess engine (in the app), GNU GPL v3
+- Chess pieces: cburnett by Colin M.L. Burnett, CC BY-SA 3.0
+- The Opera Game (Morphy, Paris 1858) is public domain
+- Fonts: Fraunces and Instrument Sans, SIL Open Font License
